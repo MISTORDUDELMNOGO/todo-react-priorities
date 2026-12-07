@@ -1,10 +1,10 @@
-import { useState, useRef, useEffect, useMemo } from "react"; // Добавили useMemo
+import { useState, useRef, useEffect, useMemo } from "react";
 import Form from "./components/Form";
 import FilterButton from "./components/FilterButton";
 import Todo from "./components/Todo";
 import { nanoid } from "nanoid";
-import { sortByPriority } from "./utils/sortTasks"; // Импорт нашей функции
-import { SortToggle } from "./components/SortToggle"; // Импорт нашего переключателя
+import { sortByPriority } from "./utils/sortTasks";
+import { SortToggle } from "./components/SortToggle";
 
 function usePrevious(value) {
   const ref = useRef(null);
@@ -22,19 +22,35 @@ const FILTER_MAP = {
 
 const FILTER_NAMES = Object.keys(FILTER_MAP);
 
+// Функция для загрузки задач из localStorage
+function loadTasks() {
+  try {
+    const saved = localStorage.getItem("todo_tasks");
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+}
+
 function App(props) {
-  const [tasks, setTasks] = useState(props.tasks || []); // Защита от undefined
+  // Теперь задачи загружаются из localStorage
+  const [tasks, setTasks] = useState(loadTasks);
   const [filter, setFilter] = useState("All");
 
-  // НОВОЕ: состояние для переключателя сортировки
+  // Состояние для переключателя сортировки
   const [sortEnabled, setSortEnabled] = useState(
     () => localStorage.getItem("todo_sort_enabled") === "true"
   );
 
-  // НОВОЕ: сохраняем настройку сортировки в localStorage
+  // Сохраняем настройку сортировки
   useEffect(() => {
     localStorage.setItem("todo_sort_enabled", String(sortEnabled));
   }, [sortEnabled]);
+
+  // Сохраняем задачи при каждом их изменении
+  useEffect(() => {
+    localStorage.setItem("todo_tasks", JSON.stringify(tasks));
+  }, [tasks]);
 
   function toggleTaskCompleted(id) {
     const updatedTasks = tasks.map((task) => {
@@ -61,37 +77,31 @@ function App(props) {
     setTasks(editedTaskList);
   }
 
-  // НОВОЕ: обновляем функцию добавления задачи (принимает приоритет)
   function addTask(name, priority) {
     const newTask = {
       id: "todo-" + nanoid(),
       name: name,
       completed: false,
-      priority: priority,      // Добавили приоритет
-      createdAt: Date.now()    // Добавили время для стабильной сортировки
+      priority: priority,
+      createdAt: Date.now()
     };
     setTasks([...tasks, newTask]);
   }
 
-  // НОВОЕ: выносим фильтрацию и сортировку в useMemo (как в нашем модуле)
   const visibleTasks = useMemo(() => {
-    // 1. Сначала фильтруем как в оригинале
     let result = tasks.filter(FILTER_MAP[filter]);
-
-    // 2. Затем сортируем, если включен переключатель
     if (sortEnabled) {
       result = sortByPriority(result);
     }
     return result;
   }, [tasks, filter, sortEnabled]);
 
-  // Рендерим отфильтрованный и отсортированный список
   const taskList = visibleTasks.map((task) => (
     <Todo
       id={task.id}
       name={task.name}
       completed={task.completed}
-      priority={task.priority} // Передаем приоритет в компонент Todo
+      priority={task.priority}
       key={task.id}
       toggleTaskCompleted={toggleTaskCompleted}
       deleteTask={deleteTask}
@@ -126,7 +136,6 @@ function App(props) {
       <Form addTask={addTask} />
       <div className="filters btn-group stack-exception">{filterList}</div>
 
-      {/* НОВОЕ: Вставляем наш переключатель сортировки */}
       <div style={{ margin: "1rem 0" }}>
         <SortToggle enabled={sortEnabled} onChange={setSortEnabled} />
       </div>
