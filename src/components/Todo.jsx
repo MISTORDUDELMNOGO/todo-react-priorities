@@ -21,9 +21,6 @@ function Todo(props) {
     setNewName(event.target.value);
   }
 
-  // NOTE: As written, this function has a bug: it doesn't prevent the user
-  // from submitting an empty form. This is left as an exercise for developers
-  // working through MDN's React tutorial.
   function handleSubmit(event) {
     event.preventDefault();
     props.editTask(props.id, newName);
@@ -73,6 +70,21 @@ function Todo(props) {
         />
         <label className="todo-label" htmlFor={props.id}>
           {props.name}
+          {/* НОВОЕ: Отображаем приоритет рядом с названием задачи */}
+          {props.priority && (
+            <span
+              style={{
+                marginLeft: "10px",
+                fontSize: "12px",
+                padding: "2px 6px",
+                borderRadius: "4px",
+                backgroundColor: props.priority === "high" ? "#ffcccc" : props.priority === "low" ? "#ccffcc" : "#eeeeee",
+                color: "#333"
+              }}
+            >
+              {props.priority === "high" ? "Высокий" : props.priority === "low" ? "Низкий" : "Обычный"}
+            </span>
+          )}
         </label>
       </div>
       <div className="btn-group">

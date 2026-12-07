@@ -1,0 +1,5 @@
+[
+  {"id": "todo-1", "name": "Сдать отчет", "completed": false, "priority": "high", "createdAt": 1712345678901},
+  {"id": "todo-2", "name": "Купить хлеб", "completed": false, "priority": "normal", "createdAt": 1712345678902},
+  {"id": "todo-3", "name": "Полить цветы", "completed": true, "priority": "low", "createdAt": 1712345678903}
+]
