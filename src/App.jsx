@@ -67,15 +67,16 @@ function App(props) {
     setTasks(remainingTasks);
   }
 
-  function editTask(id, newName) {
+  function editTask(id, newName, newPriority) {
     const editedTaskList = tasks.map((task) => {
       if (id === task.id) {
-        return { ...task, name: newName };
+        return { ...task, name: newName, priority: newPriority };
       }
       return task;
     });
     setTasks(editedTaskList);
   }
+
 
   function addTask(name, priority) {
     const newTask = {

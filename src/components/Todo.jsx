@@ -11,6 +11,8 @@ function usePrevious(value) {
 function Todo(props) {
   const [isEditing, setEditing] = useState(false);
   const [newName, setNewName] = useState("");
+  // ДОБАВЛЕНО: состояние для редактирования приоритета
+  const [newPriority, setNewPriority] = useState(props.priority || "normal");
 
   const editFieldRef = useRef(null);
   const editButtonRef = useRef(null);
@@ -21,10 +23,22 @@ function Todo(props) {
     setNewName(event.target.value);
   }
 
+  function handlePriorityChange(event) {
+    setNewPriority(event.target.value);
+  }
+
   function handleSubmit(event) {
     event.preventDefault();
-    props.editTask(props.id, newName);
+    // Если новое имя не введено, оставляем старое название задачи
+    const finalName = newName.trim() ? newName : props.name;
+    props.editTask(props.id, finalName, newPriority);
     setNewName("");
+    setEditing(false);
+  }
+
+  function handleCancel() {
+    setNewName("");
+    setNewPriority(props.priority || "normal");
     setEditing(false);
   }
 
@@ -34,20 +48,33 @@ function Todo(props) {
         <label className="todo-label" htmlFor={props.id}>
           New name for {props.name}
         </label>
-        <input
-          id={props.id}
-          className="todo-text"
-          type="text"
-          value={newName}
-          onChange={handleChange}
-          ref={editFieldRef}
-        />
+        <div style={{ display: "flex", gap: "10px" }}>
+          <input
+            id={props.id}
+            className="todo-text"
+            type="text"
+            value={newName}
+            onChange={handleChange}
+            ref={editFieldRef}
+          />
+          {/* ДОБАВЛЕНО: выбор приоритета при редактировании */}
+          <select
+            value={newPriority}
+            onChange={handlePriorityChange}
+            className="todo-text"
+            style={{ width: "auto" }}
+          >
+            <option value="low">Низкий</option>
+            <option value="normal">Обычный</option>
+            <option value="high">Высокий</option>
+          </select>
+        </div>
       </div>
       <div className="btn-group">
         <button
           type="button"
           className="btn todo-cancel"
-          onClick={() => setEditing(false)}>
+          onClick={handleCancel}>
           Cancel
           <span className="visually-hidden">renaming {props.name}</span>
         </button>
@@ -70,7 +97,7 @@ function Todo(props) {
         />
         <label className="todo-label" htmlFor={props.id}>
           {props.name}
-          {/* НОВОЕ: Отображаем приоритет рядом с названием задачи */}
+          {/* Отображаем приоритет рядом с названием задачи */}
           {props.priority && (
             <span
               style={{
@@ -92,6 +119,7 @@ function Todo(props) {
           type="button"
           className="btn"
           onClick={() => {
+            setNewPriority(props.priority || "normal");
             setEditing(true);
           }}
           ref={editButtonRef}>
